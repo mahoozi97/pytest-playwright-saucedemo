@@ -4,65 +4,64 @@ from playwright.sync_api import Page, expect
 class InventoryPage:
     def __init__(self, page: Page):
         self.page = page
-        self.sort_container = page.locator('[data-test="product-sort-container"]')
         self.inventory_list = page.locator('[data-test="inventory-list"]')
-        self.item = page.locator('[data-test="inventory-item-description"]')
-        self.add_item1ـbutton = page.locator(
-            '[data-test="add-to-cart-sauce-labs-backpack"]'
-        )
-        self.remove_item1_button = page.locator(
-            '[data-test="remove-sauce-labs-backpack"]'
-        )
-        self.add_item2_button = page.locator(
-            '[data-test="add-to-cart-sauce-labs-bike-light"]'
-        )
-        self.remove_item2_button = page.locator(
-            '[data-test="remove-sauce-labs-bike-light"]'
-        )
+        self.item = page.locator('[data-test="inventory-item"]')
 
         self.shopping_cart = page.locator('[data-test="shopping-cart-link"]')
         self.cart_badge = page.locator('[data-test="shopping-cart-badge"]')
+        self.cart_item_count = 0
+        self.sort_container = page.locator('[data-test="product-sort-container"]')
+        self.item_names = page.locator('[data-test="inventory-item-name"]')
+        self.item_prices = page.locator('[data-test="inventory-item-price"]')
 
-    def add_item(self, add_button, remove_button, item_count: str):
-        expect(add_button).to_be_visible()
-        add_button.click()
-        expect(remove_button).to_be_visible()
-        expect(self.cart_badge).to_have_text(item_count)
+    def add_item(self, index: int):
+        selected_item = self.item.nth(index)
+        # CSS attribute prefix selector (^=): find <button> inside this item where name starts with "add-to-cart"
+        button = selected_item.locator('button[name^="add-to-cart"]')
+        expect(button).to_be_visible()
+        button.click()
+        expect(selected_item.locator('button[name^="remove"]')).to_be_visible()
+        self.cart_item_count += 1
+        expect(self.cart_badge).to_have_text(str(self.cart_item_count))
 
-    def remove_item(self, remove_button, add_button, item_count: str):
-        remove_button.click()
-        expect(add_button).to_be_visible()
-        expect(self.cart_badge).to_have_text(item_count)
+    def remove_item(self, index: int):
+        selected_item = self.item.nth(index)
+        button = selected_item.locator('button[name^="remove"]')
+        expect(button).to_be_visible()
+        button.click()
+        expect(selected_item.locator('button[name^="add-to-cart"]')).to_be_visible()
+        self.cart_item_count -= 1
+        if self.cart_item_count > 0:
+            expect(self.cart_badge).to_have_text(str(self.cart_item_count))
+        else:
+            expect(self.cart_badge).to_be_hidden()
 
-    def manage_cart_items(self):
+    def manage_cart_items(self, index: int, index1: int):
         expect(self.inventory_list).to_be_visible()
         expect(self.shopping_cart).to_be_visible()
 
-        # add 1st item
-        self.add_item(
-            add_button=self.add_item1ـbutton,
-            remove_button=self.remove_item1_button,
-            item_count="1",
-        )
+        self.add_item(index)
+        self.add_item(index1)
 
-        # add 2nd item
-        self.add_item(
-            add_button=self.add_item2_button,
-            remove_button=self.remove_item2_button,
-            item_count="2",
-        )
+        self.remove_item(index)
+        self.remove_item(index1)
 
-        # remove 2nd item
-        self.remove_item(
-            remove_button=self.remove_item2_button,
-            add_button=self.add_item2_button,
-            item_count="1",
-        )
+    def sort_name_z_to_a(self):
+        sort_select = self.sort_container
+        expect(sort_select).to_be_visible()
+        sort_select.select_option("za")
 
-    def sort_items(self):
-        expect(self.sort_container).to_be_visible()
-        self.sort_container.select_option("za")
-        self.sort_container.select_option("lohi")
+        actual_names = self.item_names.all_inner_texts()
 
+        return actual_names
 
-# .nth(1)
+    def sort_price_low_to_high(self):
+        sort_select = self.sort_container
+        expect(sort_select).to_be_visible()
+        sort_select.select_option("lohi")
+
+        price_texts = self.item_prices.all_inner_texts()
+
+        actual_prices = [float(p.replace("$", "").strip()) for p in price_texts]
+
+        return actual_prices

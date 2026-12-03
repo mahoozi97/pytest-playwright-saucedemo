@@ -3,5 +3,5 @@
 __pycache__
 .pytest_cache
 note.txt
-# reports
-# test-results
+reports
+test-results

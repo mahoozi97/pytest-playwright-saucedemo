@@ -1,5 +1,7 @@
 from playwright.sync_api import Page, expect
 
+from pages.CartPage import CartPage
+
 
 class InventoryPage:
     def __init__(self, page: Page):
@@ -23,6 +25,11 @@ class InventoryPage:
         expect(selected_item.locator('button[name^="remove"]')).to_be_visible()
         self.cart_item_count += 1
         expect(self.cart_badge).to_have_text(str(self.cart_item_count))
+
+        name = selected_item.locator(self.item_names).inner_text().strip()
+        price = selected_item.locator(self.item_prices).inner_text().strip()
+
+        return {"name": name, "price": price}
 
     def remove_item(self, index: int):
         selected_item = self.item.nth(index)
@@ -65,3 +72,8 @@ class InventoryPage:
         actual_prices = [float(p.replace("$", "").strip()) for p in price_texts]
 
         return actual_prices
+
+    def go_to_cart(self) -> "CartPage":
+        expect(self.shopping_cart).to_be_visible()
+        self.shopping_cart.click()
+        return CartPage(self.page)

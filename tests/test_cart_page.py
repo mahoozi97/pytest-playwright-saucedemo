@@ -28,4 +28,4 @@ def test_cart_page(page: Page) -> None:
 
     cart_page.remove_item(1)
 
-    cart_page.go_to_checkout()
+    cart_page.go_to_checkout_info()

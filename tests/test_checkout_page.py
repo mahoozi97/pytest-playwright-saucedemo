@@ -108,3 +108,6 @@ def test_complete(page: Page) -> None:
     checkout_complete.download_order_pdf()
     inventory_page = checkout_complete.click_back_to_home_button()
     expect(inventory_page.cart_badge).to_be_hidden()
+    login_page = inventory_page.logout()
+    page.goto("https://www.saucedemo.com/inventory.html")
+    expect(login_page.error_message).to_be_visible()

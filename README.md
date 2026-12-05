@@ -21,3 +21,22 @@ Automated end-to-end (E2E) UI tests for the [SauceDemo](https://www.saucedemo.co
 - **Inventory & Cart Data Extraction**: Updated `InventoryPage.add_item(index)` and `CartPage.item_data(index)` to return `{"name": ..., "price": ...}` normalized with `.strip()`.
 - **Cross-Page Verification in Tests**: Verified exact item data consistency between `InventoryPage` and `CartPage` inside `test_cart_page` (`assert added_item == cart_item`).
 - **Cart Actions & Checkout Flow**: Validated `Checkout` and `Continue Shopping` buttons, removed a cart item by index (`remove_item(1)`), and triggered navigation via `go_to_checkout()`.
+
+
+## Exercise 4: End-to-End Checkout Flow & Order Confirmation
+
+This exercise completes the purchase journey from checkout information entry through order summary verification, order completion, and invoice PDF download verification using the Page Object Model (POM) and Playwright.
+
+### Page Objects & Test Files
+
+* **`CheckoutInfoPage`** (`pages/CheckoutInfoPage.py`): Handles customer information inputs (`First Name`, `Last Name`, `Postal Code`), error validation messages, and navigation via `Continue` or `Cancel`.
+* **`CheckoutOverviewPage`** (`pages/CheckoutOverviewPage.py`): Validates overview item details against the cart, extracts and verifies financial totals (`Item total`, `Tax`, and `Total`), and handles `Finish` or `Cancel`.
+* **`CheckoutCompletePage`** (`pages/CheckoutCompletePage.py`): Verifies order confirmation elements, triggers and validates the generated order PDF download using `page.expect_download()`, and navigates back to the inventory page.
+* **`test_checkout_page.py`** (`tests/test_checkout_page.py`): Contains parameterized checkout info tests (`test_checkout_info`), overview financial/item checks (`test_overview`), and the full end-to-end purchase flow (`test_complete`).
+
+### Key Engineering Highlights
+
+* **Data-Driven Validation (`test_checkout_info`)**: Uses `@pytest.mark.parametrize` with `./test_data/checkoutInfo.csv` to verify valid submissions and required-field error states.
+* **End-to-End Data Integrity (`test_overview` & `test_complete`)**: Verifies item names and prices across Inventory, Cart, and Overview stages, along with subtotal, tax, and total calculations.
+* **Real Download Verification**: Captures browser download events via `page.expect_download()`, saves the generated PDF to disk, and asserts file existence and non-zero file size.
+* **Circular Import Prevention**: Uses `TYPE_CHECKING` for static return-type annotations alongside deferred local imports inside navigation methods where needed.

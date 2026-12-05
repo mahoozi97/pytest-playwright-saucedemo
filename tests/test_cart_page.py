@@ -13,6 +13,7 @@ def login(page):
 def test_cart_page(page: Page) -> None:
     login(page)
     inventory_page = InventoryPage(page)
+    inventory_page.is_cart_badge_hidden()
     added_item1 = inventory_page.add_item(0)
     added_item2 = inventory_page.add_item(1)
 

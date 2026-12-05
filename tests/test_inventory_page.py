@@ -12,6 +12,7 @@ def login(page):
 def test_add_remove_items(page: Page) -> None:
     login(page)
     inventory_page = InventoryPage(page)
+    inventory_page.is_cart_badge_hidden()
     inventory_page.manage_cart_items(0, 1)
 
 

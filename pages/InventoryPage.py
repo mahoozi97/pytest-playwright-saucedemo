@@ -16,6 +16,9 @@ class InventoryPage:
         self.item_names = page.locator('[data-test="inventory-item-name"]')
         self.item_prices = page.locator('[data-test="inventory-item-price"]')
 
+    def is_cart_badge_hidden(self):
+        expect(self.cart_badge).to_be_hidden()
+
     def add_item(self, index: int):
         selected_item = self.item.nth(index)
         # CSS attribute prefix selector (^=): find <button> inside this item where name starts with "add-to-cart"

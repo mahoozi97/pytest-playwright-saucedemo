@@ -13,8 +13,12 @@ def login(page):
 
 def add_items_and_go_to_checkout(page: Page):
     inventory_page = InventoryPage(page)
+    inventory_page.is_cart_badge_hidden()
     added_item1 = inventory_page.add_item(0)
     added_item2 = inventory_page.add_item(1)
+    
+    added_item3 = inventory_page.add_item(2)
+    inventory_page.remove_item(2)
 
     cart_page = inventory_page.go_to_cart()
     cart_item1 = cart_page.item_data(0)

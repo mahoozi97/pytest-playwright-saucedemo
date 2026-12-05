@@ -1,6 +1,7 @@
 from playwright.sync_api import Page, expect
 
 from pages.CartPage import CartPage
+from pages.LoginPage import LoginPage
 
 
 class InventoryPage:
@@ -8,13 +9,14 @@ class InventoryPage:
         self.page = page
         self.inventory_list = page.locator('[data-test="inventory-list"]')
         self.item = page.locator('[data-test="inventory-item"]')
-
         self.shopping_cart = page.locator('[data-test="shopping-cart-link"]')
         self.cart_badge = page.locator('[data-test="shopping-cart-badge"]')
         self.cart_item_count = 0
         self.sort_container = page.locator('[data-test="product-sort-container"]')
         self.item_names = page.locator('[data-test="inventory-item-name"]')
         self.item_prices = page.locator('[data-test="inventory-item-price"]')
+        self.menu_button = page.get_by_role("button", name="Open Menu")
+        self.logout_button = page.locator('[data-test="logout-sidebar-link"]')
 
     def is_cart_badge_hidden(self):
         expect(self.cart_badge).to_be_hidden()
@@ -75,6 +77,13 @@ class InventoryPage:
         actual_prices = [float(p.replace("$", "").strip()) for p in price_texts]
 
         return actual_prices
+
+    def logout(self) -> "LoginPage":
+        expect(self.menu_button).to_be_visible()
+        self.menu_button.click()
+        expect(self.logout_button).to_be_visible()
+        self.logout_button.click()
+        return LoginPage(self.page)
 
     def go_to_cart(self) -> "CartPage":
         expect(self.shopping_cart).to_be_visible()

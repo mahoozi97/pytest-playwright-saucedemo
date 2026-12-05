@@ -51,3 +51,8 @@ To validate the robustness and data integrity of the complete purchase journey a
 | **`problem_user`**            | **Failed** | Breaks during checkout flow due to broken UI interactions (e.g., last name input overwriting first name / missing required field validation and broken item/button behaviors).    |
 | **`error_user`**              | **Failed** | Encounters application errors during item addition, form submission, or order completion (`Finish` button failing to complete the order).                                         |
 | **`visual_user`**             | **Failed** | Fails cross-stage data integrity assertion (`added_item1 == cart_item1`): displays a mismatched item price on the Inventory page (`$19.64`) compared to the Cart page (`$29.99`). |
+
+### Exercise 5: Logout & Session Termination
+
+- **Scope:** Added `InventoryPage.logout()` and `test_logout_restricts_direct_inventory_access` (`standard_user`) to verify logging out returns to `LoginPage`, navigating directly to `/inventory.html` afterward is blocked, and `login_page.error_message` is visible, in addition to ending `test_complete` with `InventoryPage.logout()` and the post-logout `/inventory.html` access check.
+- **Deliverables:** `InventoryPage.logout()` method, `test_logout_restricts_direct_inventory_access` test case, and post-logout route access verification in `test_complete`.
